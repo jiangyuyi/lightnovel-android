@@ -15,10 +15,43 @@
         android:usesCleartextTraffic="false">
         <activity
             android:name=".MainActivity"
+            android:launchMode="singleTop"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:scheme="http" />
+                <data android:host="www.lightnovel.fun" />
+                <data android:host="lightnovel.fun" />
+                <data android:path="/" />
+                <data android:pathPrefix="/book/" />
+                <data android:pathPrefix="/reader/" />
+                <data android:path="/search" />
+                <data android:path="/search/" />
+                <data android:path="/rank" />
+                <data android:path="/rank/" />
+                <data android:path="/category/lightnovel" />
+                <data android:path="/category/lightnovel/" />
+                <data android:path="/category/doujin" />
+                <data android:path="/category/doujin/" />
+                <data android:path="/category/epub" />
+                <data android:path="/category/epub/" />
+                <data android:path="/category/original" />
+                <data android:path="/category/original/" />
+                <data android:path="/category/3/106" />
+                <data android:path="/category/3/106/" />
+                <data android:path="/me" />
+                <data android:path="/me/" />
+                <data android:path="/me/follows" />
+                <data android:path="/me/follows/" />
+                <data android:path="/messages" />
+                <data android:path="/messages/" />
             </intent-filter>
         </activity>
     </application>
