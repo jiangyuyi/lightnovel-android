@@ -11,6 +11,12 @@
 
 > 本项目仅用于学习与个人使用，不隶属于轻之国度。请遵守站点规则和内容版权要求，不要批量抓取、分发或商业使用站点内容。
 
+## 用 App 打开网站链接
+
+在「我的 → 网页链接接管」中进入系统设置，打开「打开支持的链接」，按需添加 `www.lightnovel.fun` 和 `lightnovel.fun`。部分系统将入口放在应用信息的「默认打开」里。网站需要为客户端签名配置域名验证才能自动关联，未验证时请手动选择。若其他应用已关联同一域名，系统可能要求先解除原关联。
+
+从短信、笔记等应用点击[书籍示例](https://www.lightnovel.fun/book/11534)或[章节示例](https://www.lightnovel.fun/reader/327/259918)即可测试。浏览器地址栏直接输入、同站导航和内置浏览器可能继续留在网页。首页、排行、主要分类、搜索、个人中心、关注/粉丝及消息中心也可跳转。消息链接打开消息中心首页。网页解锁仍通过外部应用打开。
+
 ## 已实现
 
 - 用户名/邮箱密码登录、邮箱验证码注册、会话恢复与退出。
@@ -116,8 +122,8 @@ app/build/outputs/apk/release/app-release.apk
 `.github/workflows/release.yml` 会在推送 `v*` 标签时执行测试、Lint、签名构建、`apksigner` 验证，并发布 APK 与 SHA-256 校验文件：
 
 ```powershell
-git tag v1.8.2
-git push origin v1.8.2
+git tag v1.9.0
+git push origin v1.9.0
 ```
 
 也可以在 GitHub Actions 页面手动运行 `Android Release` 并填写版本标签。

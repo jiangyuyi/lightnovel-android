@@ -1,6 +1,10 @@
 package io.github.jiangyuyi.lightnovel
 
 import android.os.Bundle
+import android.content.Intent
+import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.ViewModelProvider
+import kotlinx.coroutines.channels.Channel
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -60,13 +64,26 @@ import io.github.jiangyuyi.lightnovel.feature.search.SearchScreen
 import io.github.jiangyuyi.lightnovel.feature.search.SearchViewModel
 
 class MainActivity : ComponentActivity() {
+    private val links = Channel<SiteLink>(Channel.CONFLATED)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { LightNovelTheme { LightNovelApp() } }
+        if (savedInstanceState == null) acceptLink(intent)
+        setContent { LightNovelTheme { LightNovelApp(links) } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        acceptLink(intent)
+    }
+
+    private fun acceptLink(intent: Intent) {
+        if (intent.action != Intent.ACTION_VIEW) return
+        intent.dataString?.let(::parseSiteLink)?.let { links.trySend(it) }
     }
 }
 
-private object Routes {
+internal object Routes {
     const val DISCOVER = "discover"
     const val BOOKSHELF = "bookshelf"
     const val SEARCH = "search"
@@ -97,7 +114,7 @@ private val bottomDestinations = listOf(
 )
 
 @Composable
-private fun LightNovelApp() {
+private fun LightNovelApp(links: Channel<SiteLink>) {
     val application = LocalContext.current.applicationContext as LightNovelApplication
     val container = application.container
     val navController = rememberNavController()
@@ -106,6 +123,35 @@ private fun LightNovelApp() {
     val backStack by navController.currentBackStackEntryAsState()
     val currentRoute = backStack?.destination?.route
     val showBottomBar = bottomDestinations.any { it.route == currentRoute }
+
+    LaunchedEffect(navController) {
+        for (link in links) {
+            if (bottomDestinations.any { it.route == link.route }) {
+                // A saved tab stack may end on a book. External links must land
+                // on the requested tab itself, even after restoring that stack.
+                if (link.route == Routes.DISCOVER) {
+                    navController.popBackStack(Routes.DISCOVER, inclusive = false)
+                } else {
+                    navController.openRoot(link.route)
+                    if (navController.currentDestination?.route != link.route) {
+                        navController.popBackStack(link.route, inclusive = false)
+                    }
+                }
+                val entry = navController.getBackStackEntry(link.route)
+                link.channel?.let { channel ->
+                    val provider = ViewModelProvider(entry, viewModelFactory { DiscoverViewModel(container.repository) })
+                    provider[DiscoverViewModel::class.java].select(channel)
+                }
+                if (link.route == Routes.SEARCH) {
+                    val provider = ViewModelProvider(entry, viewModelFactory { SearchViewModel(container.repository) })
+                    provider[SearchViewModel::class.java].openLink(link.query)
+                }
+            } else if (runCatching { navController.getBackStackEntry(link.route) }.getOrNull()
+                !== navController.currentBackStackEntry) {
+                navController.navigate(link.route)
+            }
+        }
+    }
 
     Scaffold(
         bottomBar = {

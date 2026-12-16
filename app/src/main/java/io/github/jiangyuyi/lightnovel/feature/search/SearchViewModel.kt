@@ -39,6 +39,16 @@ class SearchViewModel(private val repository: LightNovelRepository) : ViewModel(
         }
     }
 
+    fun openLink(query: String?) {
+        searchJob?.cancel()
+        _state.value = SearchState(
+            taxonomy = _state.value.taxonomy,
+            query = query.orEmpty(),
+            workType = if (query == null) "lightnovel" else "",
+        )
+        if (query == null || query.isNotBlank()) search()
+    }
+
     fun setQuery(value: String) {
         _state.value = _state.value.copy(query = value)
     }

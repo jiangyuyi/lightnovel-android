@@ -3,6 +3,9 @@ package io.github.jiangyuyi.lightnovel.feature.reader
 import android.app.Activity
 import android.app.DownloadManager
 import android.content.Context
+import android.content.ComponentName
+import io.github.jiangyuyi.lightnovel.MainActivity
+import io.github.jiangyuyi.lightnovel.parseSiteLink
 import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
@@ -890,7 +893,14 @@ private fun ReaderLinkDialog(
 
 private fun Context.openWebUrl(url: String) {
     runCatching {
-        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        // Web unlock must stay outside this app even when it owns the chapter URL.
+        val external = if (parseSiteLink(url) != null) {
+            Intent.createChooser(view, "选择浏览器").putExtra(
+                Intent.EXTRA_EXCLUDE_COMPONENTS, arrayOf(ComponentName(this, MainActivity::class.java)),
+            )
+        } else view
+        startActivity(external.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }.onFailure {
         Toast.makeText(this, "没有可打开该链接的应用", Toast.LENGTH_SHORT).show()
     }

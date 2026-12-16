@@ -1,6 +1,12 @@
 package io.github.jiangyuyi.lightnovel.feature.profile
 
 import androidx.compose.foundation.clickable
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -160,6 +166,18 @@ fun ProfileScreen(
                     Button(onClick = onLogin, modifier = Modifier.fillMaxWidth()) { Text("登录 / 注册") }
                 }
 
+                val context = LocalContext.current
+                ProfileEntry("网页链接接管", "在系统设置中开启「打开支持的链接」", {
+                    val uri = Uri.fromParts("package", context.packageName, null)
+                    val details = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, uri)
+                    runCatching {
+                        if (Build.VERSION.SDK_INT >= 31) {
+                            context.startActivity(Intent(Settings.ACTION_APP_OPEN_BY_DEFAULT_SETTINGS, uri))
+                        } else context.startActivity(details)
+                    }.recoverCatching { context.startActivity(details) }.onFailure {
+                        Toast.makeText(context, "请在系统应用设置中选择默认打开方式", Toast.LENGTH_LONG).show()
+                    }
+                })
                 Spacer(Modifier.height(2.dp))
                 Text("说明", style = MaterialTheme.typography.titleMedium)
                 Text("这是使用轻之国度当前公开 Web API 的非官方客户端，接口可能随网站升级而变化。")
